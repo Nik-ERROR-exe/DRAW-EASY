@@ -2,7 +2,16 @@
  * Pure functions for grid coordinate math.
  * All units are in millimeters internally.
  */
-export type { ContainFit, ExportScale, ExportScaleResult, PageGridMath } from '../types';
+import type { ContainFit, ExportScale } from '../types';
+
+// Re-export shared types so callers (e.g. exportPng.ts) can import them
+// from either './gridMath' or '../types'.
+export type {
+  ContainFit,
+  ExportScale,
+  ExportScaleResult,
+  PageGridMath,
+} from '../types';
 
 /**
  * Compute contain-fit dimensions in millimeters.
@@ -45,13 +54,13 @@ export function computeExportScale(
     MAX_SIDE / (pageHmm * pxPerMm),
     1
   );
-  if (sideFactor < 1) { 
-    pxPerMm *= sideFactor; 
-    capped = true; 
+  if (sideFactor < 1) {
+    pxPerMm *= sideFactor;
+    capped = true;
   }
 
   // Enforce area limit
-  const areaPx = (pageWmm * pxPerMm) * (pageHmm * pxPerMm);
+  const areaPx = pageWmm * pxPerMm * (pageHmm * pxPerMm);
   if (areaPx > MAX_AREA) {
     pxPerMm *= Math.sqrt(MAX_AREA / areaPx);
     capped = true;
