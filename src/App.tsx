@@ -15,13 +15,17 @@ const GRID_COLORS = [
 export default function App() {
   const [imageInfo, setImageInfo] = useState<ImageInfo | null>(null);
   const [config, setConfig] = useState<GridConfig>({
-    pageWidth: 210, pageHeight: 297, cellSize: 20, unit: 'mm',
-    color: '#E53935', lineWidthMm: 0.5
+    pageWidth: 210,
+    pageHeight: 297,
+    cellSize: 20,
+    unit: 'mm',
+    color: '#E53935',
+    lineWidthMm: 0.5
   });
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportCapped, setExportCapped] = useState<boolean>(false);
-  
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -34,9 +38,9 @@ export default function App() {
       const naturalHeight = img.height;
       setImageInfo({ url, naturalWidth, naturalHeight, file });
       // Initial aspect ratio match (only on upload)
-      setConfig((prev: GridConfig) => ({ 
-        ...prev, 
-        pageHeight: Number((prev.pageWidth * (naturalHeight / naturalWidth)).toFixed(1)) 
+      setConfig((prev: GridConfig) => ({
+        ...prev,
+        pageHeight: Number((prev.pageWidth * (naturalHeight / naturalWidth)).toFixed(1))
       }));
     };
   }, []);
@@ -67,7 +71,7 @@ export default function App() {
     if (!canvasRef.current) return;
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
-    
+
     const container = canvasRef.current.parentElement!;
     const dpr = window.devicePixelRatio || 1;
     canvasRef.current.width = container.clientWidth * dpr;
@@ -78,14 +82,14 @@ export default function App() {
     const pageWmm = config.pageWidth * unitFactor;
     const pageHmm = config.pageHeight * unitFactor;
     const cellMm = config.cellSize * unitFactor;
-    
-    const fit = imageInfo 
+
+    const fit = imageInfo
       ? computeContainFit(pageWmm, pageHmm, imageInfo.naturalWidth, imageInfo.naturalHeight)
       : { mmPerImgPx: 1, drawWmm: pageWmm, drawHmm: pageHmm, offXmm: 0, offYmm: 0 };
-    
+
     // Scale preview to fit container
     const previewScale = Math.min(container.clientWidth / pageWmm, container.clientHeight / pageHmm);
-    
+
     let imgElement: HTMLImageElement | null = null;
     if (imageInfo) {
       imgElement = new Image();
@@ -93,7 +97,7 @@ export default function App() {
     }
 
     const draw = () => renderGrid(ctx, { ...fit, pageWmm, pageHmm, cellMm }, imgElement, config.color, config.lineWidthMm, previewScale);
-    
+
     if (imgElement) imgElement.onload = draw;
     else draw();
 
@@ -115,13 +119,13 @@ export default function App() {
     setExportCapped(false);
     try {
       const exportScale = computeExportScale(
-        config.pageWidth * (config.unit === 'cm' ? 10 : 1), 
+        config.pageWidth * (config.unit === 'cm' ? 10 : 1),
         config.pageHeight * (config.unit === 'cm' ? 10 : 1),
         imageInfo.naturalWidth,
         imageInfo.naturalHeight
       );
       setExportCapped(exportScale.capped);
-      
+
       const blob = await generateExportBlob(
         imageInfo.file,
         exportScale,
@@ -147,12 +151,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-cyber-bg text-gray-200 p-4 md:p-8">
       <h1 className="text-4xl text-neon-magenta font-bold mb-8 text-center tracking-tighter">Draw Grid Overlay</h1>
-      
+
       <div className="grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 bg-cyber-panel p-6 rounded-xl border border-cyber-border space-y-6">
           <div className="border-b border-cyber-border pb-4">
             <h2 className="text-neon-cyan font-bold mb-4">1. Upload Portrait</h2>
-            <div 
+            <div
               className="border-2 border-dashed border-cyber-border rounded-lg p-8 text-center cursor-pointer hover:border-neon-magenta transition"
               onClick={() => fileInputRef.current?.click()}
             >
@@ -170,7 +174,7 @@ export default function App() {
             </div>
           </div>
           <button onClick={matchAspect} disabled={!imageInfo} className="w-full bg-cyber-border p-2 rounded hover:bg-neon-cyan/20 disabled:opacity-50 text-xs">Match Image Aspect</button>
-          
+
           <div><label className="block text-xs text-gray-400">Cell Size ({config.unit}) <span className="text-[10px]">(square)</span></label>
             <input type="number" value={config.cellSize} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, cellSize: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
           </div>

@@ -1,12 +1,8 @@
-import type { ContainFit } from '../types';
+import type { ContainFit, PageGridMath } from '../types';
 
 export function renderGrid(
   ctx: CanvasRenderingContext2D,
-  config: ContainFit & { 
-    pageWmm: number; 
-    pageHmm: number; 
-    cellMm: number; 
-  },
+  config: ContainFit & PageGridMath,
   img: HTMLImageElement | ImageBitmap | null,
   color: string,
   lineWidthMm: number,

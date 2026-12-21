@@ -2,7 +2,7 @@
  * Pure functions for grid coordinate math.
  * All units are in millimeters internally.
  */
-import type { ContainFit, ExportScale } from '../types';
+export type { ContainFit, ExportScale, ExportScaleResult, PageGridMath } from '../types';
 
 /**
  * Compute contain-fit dimensions in millimeters.
@@ -34,7 +34,6 @@ export function computeExportScale(
   const MAX_SIDE = 16384;
   const MAX_AREA = 200_000_000;
 
-  // Use the larger of the two resolution ratios to ensure no degradation
   const pxPerMm_img = Math.max(imgNatW / pageWmm, imgNatH / pageHmm);
   const pxPerMm_300 = 300 / 25.4;
   let pxPerMm = Math.max(pxPerMm_300, pxPerMm_img);

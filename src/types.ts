@@ -25,9 +25,22 @@ export interface ContainFit {
   offYmm: number;
 }
 
+export interface PageGridMath {
+  pageWmm: number;
+  pageHmm: number;
+  cellMm: number;
+}
+
+export interface GridLines {
+  xs: number[];
+  ys: number[];
+}
+
 export interface ExportScale {
   pxPerMm: number;
   exportWpx: number;
   exportHpx: number;
   capped: boolean;
 }
+
+export type ExportScaleResult = ExportScale;
