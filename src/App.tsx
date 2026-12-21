@@ -101,8 +101,11 @@ export default function App() {
 
   useEffect(drawPreview, [drawPreview]);
   useEffect(() => {
-    window.addEventListener('resize', drawPreview);
-    return () => window.removeEventListener('resize', drawPreview);
+    const el = canvasRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(drawPreview);
+    observer.observe(el.parentElement!);
+    return () => observer.disconnect();
   }, [drawPreview]);
 
   const handleExport = async () => {
@@ -111,10 +114,10 @@ export default function App() {
     setExportError(null);
     setExportCapped(false);
     try {
-      const unitFactor = config.unit === 'cm' ? 10 : 1;
       const exportScale = computeExportScale(
-        config.pageWidth * unitFactor, config.pageHeight * unitFactor,
-        imageInfo.naturalWidth, imageInfo.naturalHeight
+        config.pageWidth * (config.unit === 'cm' ? 10 : 1), 
+        config.pageHeight * (config.unit === 'cm' ? 10 : 1),
+        imageInfo.naturalWidth
       );
       setExportCapped(exportScale.capped);
       

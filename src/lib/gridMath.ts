@@ -30,8 +30,7 @@ export function computeContainFit(
 export function computeExportScale(
   pageWmm: number,
   pageHmm: number,
-  imgNatW: number,
-  imgNatH: number
+  imgNatW: number
 ): ExportScale {
   const MAX_SIDE = 16384;
   const MAX_AREA = 200_000_000;
