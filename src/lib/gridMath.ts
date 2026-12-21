@@ -1,11 +1,5 @@
-/**
- * Pure functions for grid coordinate math.
- * All units are in millimeters internally.
- */
 import type { ContainFit, ExportScale } from '../types';
 
-// Re-export shared types so callers (e.g. exportPng.ts) can import them
-// from either './gridMath' or '../types'.
 export type {
   ContainFit,
   ExportScale,
@@ -14,7 +8,25 @@ export type {
 } from '../types';
 
 /**
- * Compute contain-fit dimensions in millimeters.
+ * Cover fit: image fills the entire page edge-to-edge (no white borders).
+ * If aspect ratios differ, overflow is clipped by canvas bounds.
+ */
+export function computeCoverFit(
+  pageWmm: number,
+  pageHmm: number,
+  imgNatW: number,
+  imgNatH: number
+): ContainFit {
+  const mmPerImgPx = Math.max(pageWmm / imgNatW, pageHmm / imgNatH);
+  const drawWmm = imgNatW * mmPerImgPx;
+  const drawHmm = imgNatH * mmPerImgPx;
+  const offXmm = (pageWmm - drawWmm) / 2;
+  const offYmm = (pageHmm - drawHmm) / 2;
+  return { mmPerImgPx, drawWmm, drawHmm, offXmm, offYmm };
+}
+
+/**
+ * Contain fit (kept for compatibility if needed).
  */
 export function computeContainFit(
   pageWmm: number,
@@ -30,10 +42,6 @@ export function computeContainFit(
   return { mmPerImgPx, drawWmm, drawHmm, offXmm, offYmm };
 }
 
-/**
- * Computes export scale based on 300 DPI or native resolution,
- * constrained by browser canvas limits.
- */
 export function computeExportScale(
   pageWmm: number,
   pageHmm: number,
@@ -48,7 +56,6 @@ export function computeExportScale(
   let pxPerMm = Math.max(pxPerMm_300, pxPerMm_img);
   let capped = false;
 
-  // Enforce side limit
   const sideFactor = Math.min(
     MAX_SIDE / (pageWmm * pxPerMm),
     MAX_SIDE / (pageHmm * pxPerMm),
@@ -59,7 +66,6 @@ export function computeExportScale(
     capped = true;
   }
 
-  // Enforce area limit
   const areaPx = pageWmm * pxPerMm * (pageHmm * pxPerMm);
   if (areaPx > MAX_AREA) {
     pxPerMm *= Math.sqrt(MAX_AREA / areaPx);

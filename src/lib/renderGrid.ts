@@ -8,11 +8,14 @@ export function renderGrid(
   lineWidthMm: number,
   pxPerMm: number
 ): void {
-  // Clear/White background
+  // Fill entire canvas white using identity transform (fixes DPR fillRect bug)
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
 
-  // Draw Image
+  // Draw image (canvas bounds automatically clip overflow -> no white borders)
   if (img) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -25,12 +28,11 @@ export function renderGrid(
     );
   }
 
-  // Draw Grid
+  // Grid
   ctx.strokeStyle = color;
   ctx.lineCap = 'butt';
   ctx.lineWidth = Math.max(1, lineWidthMm * pxPerMm);
 
-  // Vertical lines
   const cols = Math.floor(config.pageWmm / config.cellMm);
   for (let i = 0; i <= cols; i++) {
     const x = i * config.cellMm;
@@ -39,7 +41,6 @@ export function renderGrid(
     ctx.lineTo(x * pxPerMm, config.pageHmm * pxPerMm);
     ctx.stroke();
   }
-  // Ensure remainder partial cell is closed at edge
   if (config.pageWmm % config.cellMm !== 0) {
     ctx.beginPath();
     ctx.moveTo(config.pageWmm * pxPerMm, 0);
@@ -47,7 +48,6 @@ export function renderGrid(
     ctx.stroke();
   }
 
-  // Horizontal lines
   const rows = Math.floor(config.pageHmm / config.cellMm);
   for (let i = 0; i <= rows; i++) {
     const y = i * config.cellMm;
@@ -56,7 +56,6 @@ export function renderGrid(
     ctx.lineTo(config.pageWmm * pxPerMm, y * pxPerMm);
     ctx.stroke();
   }
-  // Ensure remainder partial cell is closed at edge
   if (config.pageHmm % config.cellMm !== 0) {
     ctx.beginPath();
     ctx.moveTo(0, config.pageHmm * pxPerMm);
