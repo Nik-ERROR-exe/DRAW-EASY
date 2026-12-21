@@ -16,13 +16,14 @@ export function renderGrid(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-  // Draw Image Edge-to-Edge
+  // Draw Image
   if (img) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(
       img,
-      0, 0,
+      config.offXmm * pxPerMm,
+      config.offYmm * pxPerMm,
       config.drawWmm * pxPerMm,
       config.drawHmm * pxPerMm
     );

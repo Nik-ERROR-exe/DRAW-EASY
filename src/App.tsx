@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { computeContainFit, computeExportScale } from './lib/gridMath';
 import { renderGrid } from './lib/renderGrid';
 import { generateExportBlob } from './lib/exportPng';
@@ -25,10 +25,6 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const aspectRatio = useMemo(() => {
-    return imageInfo ? imageInfo.naturalWidth / imageInfo.naturalHeight : config.pageWidth / config.pageHeight;
-  }, [imageInfo, config.pageWidth, config.pageHeight]);
-
   const handleImageUpload = useCallback(async (file: File) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -36,22 +32,21 @@ export default function App() {
     img.onload = () => {
       const naturalWidth = img.width;
       const naturalHeight = img.height;
-      const newRatio = naturalWidth / naturalHeight;
       setImageInfo({ url, naturalWidth, naturalHeight, file });
-      // Lock aspect ratio to new image
+      // Initial aspect ratio match
       setConfig((prev: GridConfig) => ({ 
         ...prev, 
-        pageHeight: Number((prev.pageWidth / newRatio).toFixed(1)) 
+        pageHeight: Number((prev.pageWidth * (naturalHeight / naturalWidth)).toFixed(1)) 
       }));
     };
   }, []);
 
-  const updateWidth = (w: number) => {
-    setConfig((prev: GridConfig) => ({ ...prev, pageWidth: w, pageHeight: Number((w / aspectRatio).toFixed(1)) }));
-  };
-
-  const updateHeight = (h: number) => {
-    setConfig((prev: GridConfig) => ({ ...prev, pageHeight: h, pageWidth: Number((h * aspectRatio).toFixed(1)) }));
+  const matchAspect = () => {
+    if (!imageInfo) return;
+    setConfig((prev: GridConfig) => ({
+      ...prev,
+      pageHeight: Number((prev.pageWidth * (imageInfo.naturalHeight / imageInfo.naturalWidth)).toFixed(1))
+    }));
   };
 
   const toggleUnit = () => {
@@ -84,9 +79,12 @@ export default function App() {
     const pageHmm = config.pageHeight * unitFactor;
     const cellMm = config.cellSize * unitFactor;
     
-    const fit = computeContainFit(pageWmm, pageHmm);
+    const fit = imageInfo 
+      ? computeContainFit(pageWmm, pageHmm, imageInfo.naturalWidth, imageInfo.naturalHeight)
+      : { drawWmm: pageWmm, drawHmm: pageHmm, offXmm: 0, offYmm: 0 };
     
-    const previewScale = container.clientWidth / pageWmm;
+    // Scale preview to fit container
+    const previewScale = Math.min(container.clientWidth / pageWmm, container.clientHeight / pageHmm);
     
     let imgElement: HTMLImageElement | null = null;
     if (imageInfo) {
@@ -161,18 +159,17 @@ export default function App() {
               {imageInfo ? imageInfo.file.name : "Click to select or drag image"}
               <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e: React.ChangeEvent<HTMLInputElement>) => e.target.files?.[0] && handleImageUpload(e.target.files[0])} />
             </div>
-            {imageInfo && <p className="text-xs mt-2 text-gray-400">{imageInfo.naturalWidth} x {imageInfo.naturalHeight}px (Aspect: {aspectRatio.toFixed(3)})</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div><label className="block text-xs text-gray-400">Page Width ({config.unit})</label>
-              <input type="number" value={config.pageWidth} onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateWidth(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
+              <input type="number" value={config.pageWidth} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, pageWidth: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
             </div>
             <div><label className="block text-xs text-gray-400">Page Height ({config.unit})</label>
-              <input type="number" value={config.pageHeight} onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateHeight(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
+              <input type="number" value={config.pageHeight} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, pageHeight: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
             </div>
           </div>
-          <p className="text-[10px] text-neon-cyan/80">Aspect ratio locked to image (W:H = {aspectRatio.toFixed(3)})</p>
+          <button onClick={matchAspect} disabled={!imageInfo} className="w-full bg-cyber-border p-2 rounded hover:bg-neon-cyan/20 disabled:opacity-50 text-xs">Match Image Aspect</button>
           
           <div><label className="block text-xs text-gray-400">Cell Size ({config.unit}) <span className="text-[10px]">(square)</span></label>
             <input type="number" value={config.cellSize} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, cellSize: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
@@ -199,11 +196,7 @@ export default function App() {
         </div>
 
         <div className="lg:col-span-8 bg-cyber-panel p-4 rounded-xl border border-cyber-border flex items-center justify-center">
-            {/* Aspect-ratio locked container */}
-            <div 
-                className="w-full shadow-2xl overflow-hidden" 
-                style={{ aspectRatio: `${config.pageWidth}/${config.pageHeight}` }}
-            >
+            <div className="w-full aspect-[210/297] bg-white rounded-lg shadow-2xl overflow-hidden">
                 <canvas ref={canvasRef} className="w-full h-full block" />
             </div>
         </div>

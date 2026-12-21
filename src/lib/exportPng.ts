@@ -20,8 +20,8 @@ export async function generateExportBlob(
   const pageHmm = config.pageHeight * unitFactor;
   const cellMm = config.cellSize * unitFactor;
 
-  // Edge-to-edge fit
-  const fit = computeContainFit(pageWmm, pageHmm);
+  // Use contain-fit for export
+  const fit = computeContainFit(pageWmm, pageHmm, img.width, img.height);
   
   renderGrid(
     ctx, 

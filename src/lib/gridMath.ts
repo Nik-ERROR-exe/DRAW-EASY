@@ -4,6 +4,7 @@
  */
 
 export interface ContainFit {
+  mmPerImgPx: number;
   drawWmm: number;
   drawHmm: number;
   offXmm: number;
@@ -18,13 +19,20 @@ export interface ExportScale {
 }
 
 /**
- * For edge-to-edge rendering, drawWmm = pageWmm, drawHmm = pageHmm.
+ * Compute contain-fit dimensions in millimeters.
  */
 export function computeContainFit(
   pageWmm: number,
-  pageHmm: number
+  pageHmm: number,
+  imgNatW: number,
+  imgNatH: number
 ): ContainFit {
-  return { drawWmm: pageWmm, drawHmm: pageHmm, offXmm: 0, offYmm: 0 };
+  const mmPerImgPx = Math.min(pageWmm / imgNatW, pageHmm / imgNatH);
+  const drawWmm = imgNatW * mmPerImgPx;
+  const drawHmm = imgNatH * mmPerImgPx;
+  const offXmm = (pageWmm - drawWmm) / 2;
+  const offYmm = (pageHmm - drawHmm) / 2;
+  return { mmPerImgPx, drawWmm, drawHmm, offXmm, offYmm };
 }
 
 /**
