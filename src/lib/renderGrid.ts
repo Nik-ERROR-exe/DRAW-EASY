@@ -1,4 +1,4 @@
-import type { ContainFit } from './gridMath';
+import type { ContainFit } from '../types';
 
 export function renderGrid(
   ctx: CanvasRenderingContext2D,

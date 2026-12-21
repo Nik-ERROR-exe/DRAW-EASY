@@ -2,21 +2,7 @@
  * Pure functions for grid coordinate math.
  * All units are in millimeters internally.
  */
-
-export interface ContainFit {
-  mmPerImgPx: number;
-  drawWmm: number;
-  drawHmm: number;
-  offXmm: number;
-  offYmm: number;
-}
-
-export interface ExportScale {
-  pxPerMm: number;
-  exportWpx: number;
-  exportHpx: number;
-  capped: boolean;
-}
+import type { ContainFit, ExportScale } from '../types';
 
 /**
  * Compute contain-fit dimensions in millimeters.
@@ -24,8 +10,8 @@ export interface ExportScale {
 export function computeContainFit(
   pageWmm: number,
   pageHmm: number,
-  imgNatW: number,
-  imgNatH: number
+  imgNatW: number = pageWmm,
+  imgNatH: number = pageHmm
 ): ContainFit {
   const mmPerImgPx = Math.min(pageWmm / imgNatW, pageHmm / imgNatH);
   const drawWmm = imgNatW * mmPerImgPx;

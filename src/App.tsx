@@ -33,7 +33,7 @@ export default function App() {
       const naturalWidth = img.width;
       const naturalHeight = img.height;
       setImageInfo({ url, naturalWidth, naturalHeight, file });
-      // Initial aspect ratio match
+      // Initial aspect ratio match (only on upload)
       setConfig((prev: GridConfig) => ({ 
         ...prev, 
         pageHeight: Number((prev.pageWidth * (naturalHeight / naturalWidth)).toFixed(1)) 
@@ -81,7 +81,7 @@ export default function App() {
     
     const fit = imageInfo 
       ? computeContainFit(pageWmm, pageHmm, imageInfo.naturalWidth, imageInfo.naturalHeight)
-      : { drawWmm: pageWmm, drawHmm: pageHmm, offXmm: 0, offYmm: 0 };
+      : { mmPerImgPx: 1, drawWmm: pageWmm, drawHmm: pageHmm, offXmm: 0, offYmm: 0 };
     
     // Scale preview to fit container
     const previewScale = Math.min(container.clientWidth / pageWmm, container.clientHeight / pageHmm);

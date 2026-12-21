@@ -16,3 +16,18 @@ export interface ImageInfo {
   naturalHeight: number;
   file: File;
 }
+
+export interface ContainFit {
+  mmPerImgPx: number;
+  drawWmm: number;
+  drawHmm: number;
+  offXmm: number;
+  offYmm: number;
+}
+
+export interface ExportScale {
+  pxPerMm: number;
+  exportWpx: number;
+  exportHpx: number;
+  capped: boolean;
+}
