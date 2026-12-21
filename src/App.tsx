@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { computeContainFit, computeExportScale } from './lib/gridMath';
 import { renderGrid } from './lib/renderGrid';
 import { generateExportBlob } from './lib/exportPng';
@@ -10,7 +10,7 @@ const GRID_COLORS = [
   { name: 'Yellow', hex: '#FDD835' },
   { name: 'Green', hex: '#43A047' },
   { name: 'Orange', hex: '#FB8C00' },
-];
+] as const;
 
 export default function App() {
   const [imageInfo, setImageInfo] = useState<ImageInfo | null>(null);
@@ -18,9 +18,9 @@ export default function App() {
     pageWidth: 210, pageHeight: 297, cellSize: 20, unit: 'mm',
     color: '#E53935', lineWidthMm: 0.5
   });
-  const [isExporting, setIsExporting] = useState(false);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [exportCapped, setExportCapped] = useState(false);
+  const [exportCapped, setExportCapped] = useState<boolean>(false);
   
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +39,7 @@ export default function App() {
       const newRatio = naturalWidth / naturalHeight;
       setImageInfo({ url, naturalWidth, naturalHeight, file });
       // Lock aspect ratio to new image
-      setConfig(prev => ({ 
+      setConfig((prev: GridConfig) => ({ 
         ...prev, 
         pageHeight: Number((prev.pageWidth / newRatio).toFixed(1)) 
       }));
@@ -47,23 +47,25 @@ export default function App() {
   }, []);
 
   const updateWidth = (w: number) => {
-    setConfig(prev => ({ ...prev, pageWidth: w, pageHeight: Number((w / aspectRatio).toFixed(1)) }));
+    setConfig((prev: GridConfig) => ({ ...prev, pageWidth: w, pageHeight: Number((w / aspectRatio).toFixed(1)) }));
   };
 
   const updateHeight = (h: number) => {
-    setConfig(prev => ({ ...prev, pageHeight: h, pageWidth: Number((h * aspectRatio).toFixed(1)) }));
+    setConfig((prev: GridConfig) => ({ ...prev, pageHeight: h, pageWidth: Number((h * aspectRatio).toFixed(1)) }));
   };
 
   const toggleUnit = () => {
-    const factor = config.unit === 'mm' ? 0.1 : 10;
-    setConfig(prev => ({
-      unit: prev.unit === 'mm' ? 'cm' : 'mm',
-      pageWidth: Number((prev.pageWidth * factor).toFixed(1)),
-      pageHeight: Number((prev.pageHeight * factor).toFixed(1)),
-      cellSize: Number((prev.cellSize * factor).toFixed(1)),
-      color: prev.color,
-      lineWidthMm: prev.lineWidthMm
-    }));
+    setConfig((prev: GridConfig) => {
+        const factor = prev.unit === 'mm' ? 0.1 : 10;
+        return {
+            unit: prev.unit === 'mm' ? 'cm' : 'mm',
+            pageWidth: Number((prev.pageWidth * factor).toFixed(1)),
+            pageHeight: Number((prev.pageHeight * factor).toFixed(1)),
+            cellSize: Number((prev.cellSize * factor).toFixed(1)),
+            color: prev.color,
+            lineWidthMm: prev.lineWidthMm
+        };
+    });
   };
 
   const drawPreview = useCallback(() => {
@@ -117,7 +119,8 @@ export default function App() {
       const exportScale = computeExportScale(
         config.pageWidth * (config.unit === 'cm' ? 10 : 1), 
         config.pageHeight * (config.unit === 'cm' ? 10 : 1),
-        imageInfo.naturalWidth
+        imageInfo.naturalWidth,
+        imageInfo.naturalHeight
       );
       setExportCapped(exportScale.capped);
       
@@ -156,36 +159,36 @@ export default function App() {
               onClick={() => fileInputRef.current?.click()}
             >
               {imageInfo ? imageInfo.file.name : "Click to select or drag image"}
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0])} />
+              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={(e: React.ChangeEvent<HTMLInputElement>) => e.target.files?.[0] && handleImageUpload(e.target.files[0])} />
             </div>
             {imageInfo && <p className="text-xs mt-2 text-gray-400">{imageInfo.naturalWidth} x {imageInfo.naturalHeight}px (Aspect: {aspectRatio.toFixed(3)})</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div><label className="block text-xs text-gray-400">Page Width ({config.unit})</label>
-              <input type="number" value={config.pageWidth} onChange={(e) => updateWidth(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
+              <input type="number" value={config.pageWidth} onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateWidth(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
             </div>
             <div><label className="block text-xs text-gray-400">Page Height ({config.unit})</label>
-              <input type="number" value={config.pageHeight} onChange={(e) => updateHeight(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
+              <input type="number" value={config.pageHeight} onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateHeight(Number(e.target.value))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
             </div>
           </div>
           <p className="text-[10px] text-neon-cyan/80">Aspect ratio locked to image (W:H = {aspectRatio.toFixed(3)})</p>
           
           <div><label className="block text-xs text-gray-400">Cell Size ({config.unit}) <span className="text-[10px]">(square)</span></label>
-            <input type="number" value={config.cellSize} onChange={(e) => setConfig(prev => ({...prev, cellSize: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
+            <input type="number" value={config.cellSize} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, cellSize: Number(e.target.value)}))} className="w-full bg-cyber-bg p-2 rounded border border-cyber-border" />
           </div>
           <button onClick={toggleUnit} className="w-full bg-cyber-border p-2 rounded hover:bg-neon-cyan/20">Toggle Unit: {config.unit === 'mm' ? 'cm' : 'mm'}</button>
 
           <div><label className="block text-xs text-gray-400 mb-2">Grid Color</label>
             <div className="flex gap-2">
               {GRID_COLORS.map(c => (
-                <button key={c.hex} onClick={() => setConfig(prev => ({...prev, color: c.hex}))} className={`w-8 h-8 rounded-full border-2 ${config.color === c.hex ? 'border-white ring-2 ring-neon-cyan' : 'border-transparent'}`} style={{backgroundColor: c.hex}} title={c.name} />
+                <button key={c.hex} onClick={() => setConfig((prev: GridConfig) => ({...prev, color: c.hex}))} className={`w-8 h-8 rounded-full border-2 ${config.color === c.hex ? 'border-white ring-2 ring-neon-cyan' : 'border-transparent'}`} style={{backgroundColor: c.hex}} title={c.name} />
               ))}
             </div>
           </div>
 
           <div><label className="block text-xs text-gray-400">Line width: {config.lineWidthMm.toFixed(1)} mm</label>
-            <input type="range" min={0.5} max={5.0} step={0.1} value={config.lineWidthMm} onChange={(e) => setConfig(prev => ({...prev, lineWidthMm: Number(e.target.value)}))} className="w-full" />
+            <input type="range" min={0.5} max={5.0} step={0.1} value={config.lineWidthMm} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConfig((prev: GridConfig) => ({...prev, lineWidthMm: Number(e.target.value)}))} className="w-full" />
           </div>
 
           <button onClick={handleExport} disabled={!imageInfo || isExporting} className="w-full bg-neon-magenta text-white font-bold p-4 rounded hover:bg-magenta-600 disabled:opacity-50">
